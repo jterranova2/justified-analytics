@@ -1,7 +1,7 @@
 // The engine's demo screen. Everything runs in the browser; files dropped here are never uploaded.
 import { parseCSV, toCSV } from './engine/csv.js';
 import { autoMap, toRecords, reconcile, emptyRules, keyFields, ENGINE_VERSION } from './engine/core.js';
-import { escapeHtml as esc, stringDiff } from './engine/util.js';
+import { escapeHtml as esc, stringDiff, lowFirst } from './engine/util.js';
 import { PACKS, packById } from './packs/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,6 +14,8 @@ const store = {
 const money = (n) => '$' + Math.round(n || 0).toLocaleString('en-US');
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 const pct = (x) => (x * 100).toFixed(1) + '%';
+// A side's short name inside a sentence: lower case, except an all-caps one like PO.
+const low = (s) => (s === s.toUpperCase() ? s : s.toLowerCase());
 
 const SOON = [
   { name: 'Trucking', blurb: 'Stops on the route against what the driver scanned. Next pack.' },
@@ -21,8 +23,8 @@ const SOON = [
 ];
 
 const state = {
-  packId: packById(store.get('ja-recon:pack', 'load-list')).id,
-  seed: { 'load-list': 12, inventory: 21 },
+  packId: packById(store.get('ja-recon:pack', 'invoice')).id,
+  seed: { invoice: 7, 'load-list': 12, inventory: 21 },
   rightFormat: 'edi',
   sources: null, tables: null, mapping: { left: null, right: null },
   rules: emptyRules(), result: null, filter: 'all', open: new Set(), ms: 0, sampleTitle: '',
@@ -120,13 +122,13 @@ function detail(p, e) {
   if (e.type === 'variance') {
     return e.diffs.map((d) => {
       const ch = typeof d.delta === 'number' && d.left ? ` (${d.delta > 0 ? '+' : ''}${((d.delta / d.left) * 100).toFixed(1)}%)` : '';
-      return `${d.label}: ${L.short.toLowerCase()} ${show(p, d.field, d.left)}, ${R.short.toLowerCase()} ${show(p, d.field, d.right)}${ch}`;
+      return `${d.label}: ${low(L.short)} ${show(p, d.field, d.left)}, ${low(R.short)} ${show(p, d.field, d.right)}${ch}`;
     }).join('. ');
   }
   if (e.type === 'leftOnly') return `In ${L.phrase} (line ${e.left.line}), missing from ${R.phrase}. ${p.context(e.left)}`;
   if (e.type === 'rightOnly') return `In ${R.phrase} (line ${e.right.line}), missing from ${L.phrase}. ${p.context(e.right)}`;
   if (e.type === 'duplicate') return `${e.note}. ${p.context(e[e.side])}`;
-  if (e.type === 'suggested') return `${L.short} ${e.left.key}, ${R.short.toLowerCase()} ${e.right.key}. ${e.near.reason}.`;
+  if (e.type === 'suggested') return `${L.short} ${e.left.key}, ${low(R.short)} ${e.right.key}. ${e.near.reason}.`;
   return '';
 }
 
@@ -160,7 +162,7 @@ function renderResults(p) {
   $('kpis').innerHTML = `
     <div class="kpi good"><small>Agreement</small><div class="n">${pct(s.agreement)}</div><div class="s">${num(s.clean)} of ${num(s.items)} ${esc(p.unitPlural)} agree on every field</div><div class="meter"><i style="width:${(s.agreement * 100).toFixed(1)}%"></i></div></div>
     <div class="kpi flag"><small>Need a look</small><div class="n">${num(s.exceptions)}</div><div class="s">${num(s.bySeverity.high)} high priority</div></div>
-    <div class="kpi"><small>Missing or extra</small><div class="n">${num(s.leftOnly)} / ${num(s.rightOnly)}</div><div class="s">only ${esc(L.short.toLowerCase())} / only ${esc(R.short.toLowerCase())}</div></div>
+    <div class="kpi"><small>Missing or extra</small><div class="n">${num(s.leftOnly)} / ${num(s.rightOnly)}</div><div class="s">only ${esc(low(L.short))} / only ${esc(low(R.short))}</div></div>
     <div class="kpi"><small>Likely typos</small><div class="n">${num(s.suggested)}</div><div class="s">${s.suggested ? 'waiting for your call' : 'none left to confirm'}</div></div>
     <div class="kpi flag"><small>Value in question</small><div class="n">${money(s.valueAtRisk)}</div><div class="s">${esc(p.costShort || 'sample assumptions')}</div></div>`;
   $('flowNote').textContent = `${num(s.pairs)} matched pairs. ${p.tolerancesNote || ''}`;
@@ -172,7 +174,7 @@ function renderResults(p) {
     return `<div class="scard"><h3>${esc(p.ghost.suggested.title)}</h3>
       <dl class="pairs"><dt>${esc(L.short)}</dt><dd>${marked(e.left.key, e.right.key)}</dd><dt>${esc(R.short)}</dt><dd>${marked(e.right.key, e.left.key)}</dd></dl>
       <p class="why">${esc(e.near.reason)}. Match score ${Math.round(e.near.score * 100)} of 100.</p>
-      <label class="always"><input type="checkbox" data-always="${e.id}"> From now on, accept this kind on its own: ${esc(kindLabel.toLowerCase())}</label>
+      <label class="always"><input type="checkbox" data-always="${e.id}"> From now on, accept this kind on its own: ${esc(lowFirst(kindLabel))}</label>
       <div class="go"><button class="btn primary small" type="button" data-accept="${e.id}">Yes, same ${esc(p.unit)}</button><button class="btn small" type="button" data-reject="${e.id}">No, different</button></div>
     </div>`;
   }).join('')}</div>` : '';
@@ -186,7 +188,7 @@ function renderResults(p) {
 
   const rl = [];
   state.rules.aliases.forEach((a, i) => rl.push([`alias:${i}`, `${esc(p.sides[a.side].short)} <code>${esc(a.from)}</code> is read as <code>${esc(a.to)}</code>`]));
-  for (const k of Object.keys(state.rules.autoAccept || {})) if (state.rules.autoAccept[k]) rl.push([`auto:${k}`, `Accept on its own: ${esc((p.nearKinds?.[k] || k).toLowerCase())}`]);
+  for (const k of Object.keys(state.rules.autoAccept || {})) if (state.rules.autoAccept[k]) rl.push([`auto:${k}`, `Accept on its own: ${esc(lowFirst(p.nearKinds?.[k] || k))}`]);
   state.rules.rejected.forEach((x, i) => rl.push([`rej:${i}`, `<code>${esc(x.leftKey)}</code> and <code>${esc(x.rightKey)}</code> are different`]));
   $('rules').innerHTML = rl.length
     ? rl.map(([id, html]) => `<li><span>${html}</span><button class="btn quiet small" type="button" data-forget="${id}">Forget</button></li>`).join('')
@@ -194,7 +196,7 @@ function renderResults(p) {
   $('resetRules').hidden = !rl.length;
 
   const used = r.audit.filter((a) => a.step === 'Rule').length;
-  const keyName = keyFields(p).map((k) => p.fields[k].label.toLowerCase()).join(' and ');
+  const keyName = keyFields(p).map((k) => lowFirst(p.fields[k].label)).join(' and ');
   const byKey = r.pairs.filter((x) => x.via === 'key').length;
   $('steps').innerHTML = [
     ['Read both files and match up the columns', `${num(s.leftRows)} + ${num(s.rightRows)} rows`],
@@ -237,7 +239,7 @@ function drawFlow() {
     ['clean', s.clean, narrow ? 'agree' : 'agree on every field'],
     ['diff', s.withVariance, narrow ? 'differ' : 'matched, values differ'],
     ['sugg', s.suggested, narrow ? 'likely typos' : 'likely typos'],
-    ['only', side === 'left' ? s.leftOnly : s.rightOnly, narrow ? 'only here' : `only on the ${p.sides[side].short.toLowerCase()} side`],
+    ['only', side === 'left' ? s.leftOnly : s.rightOnly, narrow ? 'only here' : `only on the ${low(p.sides[side].short)} side`],
     ['dup', dup(side), narrow ? 'twice' : 'listed twice'],
   ].filter((x) => x[1] > 0);
   const lw = narrow ? Math.min(112, W * 0.33) : Math.min(200, W * 0.27), bw = 16;
@@ -310,7 +312,7 @@ function accept(id) {
   const always = document.querySelector(`[data-always="${id}"]`)?.checked;
   if (always) state.rules.autoAccept[e.near.kind] = true;
   saveRules(); run();
-  toast(always ? `Learned. From now on: ${(p.nearKinds?.[e.near.kind] || '').toLowerCase()} is accepted on its own.` : `Learned: ${p.sides[wrong].short} ${from} is read as ${to}.`);
+  toast(always ? `Learned. From now on: ${lowFirst(p.nearKinds?.[e.near.kind] || '')} is accepted on its own.` : `Learned: ${p.sides[wrong].short} ${from} is read as ${to}.`);
 }
 
 function reject(id) {

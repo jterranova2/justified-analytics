@@ -50,3 +50,8 @@ export function stringDiff(a, b) {
 export function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+// Sentence-case text inside a sentence: lower-case the first word unless it is all capitals (PO, ISO).
+export function lowFirst(s) {
+  return String(s ?? '').replace(/^\S+/, (w) => (w === w.toUpperCase() ? w : w.toLowerCase()));
+}

@@ -11,9 +11,9 @@
 //   7. call whatever is still unmatched a ghost
 // Every step writes to an audit trail, so each result says how it was reached.
 
-import { stringDiff } from './util.js';
+import { stringDiff, lowFirst } from './util.js';
 
-export const ENGINE_VERSION = '0.1.0';
+export const ENGINE_VERSION = '0.2.0';
 
 const SEV_RANK = { high: 3, medium: 2, low: 1 };
 
@@ -109,7 +109,7 @@ export function reconcile({ pack, left, right, rules = emptyRules(), costs = pac
     rec.issues = pack.validate ? pack.validate(rec) : [];
     rec.key = keyOf(rec, pack);
     rec.aliasOf = null;
-    for (const iss of rec.issues) log('Check', `${label(rec.side)} line ${rec.line}: ${rec.key} ${iss.msg.toLowerCase()}.`, { ref: rec.id });
+    for (const iss of rec.issues) log('Check', `${label(rec.side)} line ${rec.line}: ${rec.key} ${lowFirst(iss.msg)}.`, { ref: rec.id });
   }
 
   // 2. learned aliases: "on this side, X means Y"
@@ -165,10 +165,10 @@ export function reconcile({ pack, left, right, rules = emptyRules(), costs = pac
     takenL.add(c.l.id); takenR.add(c.r.id);
     if (rules.autoAccept?.[c.m.kind]) {
       pairs.push({ left: c.l, right: c.r, via: `auto:${c.m.kind}`, near: c.m });
-      log('Rule', `Auto-accepted by learned rule (${c.m.reason.toLowerCase()}): ${c.l.key} = ${c.r.key}.`, { ref: c.l.id, rule: 'autoAccept' });
+      log('Rule', `Auto-accepted by learned rule (${lowFirst(c.m.reason)}): ${c.l.key} = ${c.r.key}.`, { ref: c.l.id, rule: 'autoAccept' });
     } else {
       suggestions.push(c);
-      log('Suggest', `Possible match (score ${Math.round(c.m.score * 100)}): ${label('left')} ${c.l.key} and ${label('right')} ${c.r.key} (${c.m.reason.toLowerCase()}).`, { ref: c.l.id });
+      log('Suggest', `Possible match (score ${Math.round(c.m.score * 100)}): ${label('left')} ${c.l.key} and ${label('right')} ${c.r.key} (${lowFirst(c.m.reason)}).`, { ref: c.l.id });
     }
   }
   for (const s of suggestions) {
@@ -203,7 +203,7 @@ export function reconcile({ pack, left, right, rules = emptyRules(), costs = pac
       action: (pack.varianceActions || {})[diffs[0].field] || 'Check which side is right and correct the other.',
       key: p.left.key, left: p.left, right: p.right, diffs, via: p.via,
       cost: diffs.reduce((s, d) => s + cost(d.field), 0) });
-    log('Compare', `${p.left.key}: ${diffs.map((d) => `${d.label.toLowerCase()} (${fmt(d.left)} vs ${fmt(d.right)})`).join('; ')}.`, { ref: p.left.id });
+    log('Compare', `${p.left.key}: ${diffs.map((d) => `${lowFirst(d.label)} (${fmt(d.left)} vs ${fmt(d.right)})`).join('; ')}.`, { ref: p.left.id });
   }
   log('Compare', `${clean} pairs agree on every field${withinTolerance ? `; ${withinTolerance} small differences were within tolerance` : ''}. ${withVariance} pairs differ.`);
 
