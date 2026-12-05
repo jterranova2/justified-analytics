@@ -85,7 +85,7 @@ function render() {
   $('packs').innerHTML = PACKS.map((x) => `<button class="pack" role="tab" type="button" data-pack="${x.id}" aria-selected="${x.id === p.id}"><b>${esc(x.industry)}</b><span>${esc(x.name)}. ${esc(x.blurb)}</span></button>`).join('')
     + SOON.map((x) => `<div class="pack soon" aria-disabled="true"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></div>`).join('');
   $('fmtWrap').innerHTML = p.connectors?.edi && state.sources.right.sample
-    ? `<label class="fine" for="fmt">Terminal file as </label><select id="fmt"><option value="edi"${state.rightFormat === 'edi' ? ' selected' : ''}>EDIFACT (COARRI)</option><option value="csv"${state.rightFormat === 'csv' ? ' selected' : ''}>CSV</option></select>`
+    ? `<label class="fine" for="fmt">Terminal file as </label><select id="fmt"><option value="edi"${state.rightFormat === 'edi' ? ' selected' : ''}>EDIFACT (CODECO gate-in)</option><option value="csv"${state.rightFormat === 'csv' ? ' selected' : ''}>CSV</option></select>`
     : '';
   renderSources(p);
   renderMapping(p);
