@@ -1,56 +1,346 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Justified Analytics</title>
-<meta name="description" content="Reports people trust, with AI on top. A data and AI studio for operations-heavy businesses.">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Reconciliation, next-level dashboards, and monitoring and tracking for operations teams, with AI on top.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
 <style>
-  :root {
-    --bg: #f2f3f1; --ink: #111518; --muted: #586269; --rule: #d4d9db; --accent: #2443c4;
-    --serif: "Source Serif 4", Georgia, serif;
-    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1214; --ink: #e6e9ea; --muted: #949ea5; --rule: #2b3236; --accent: #8ea4ff; color-scheme: dark; }
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  .page { min-height: 100%; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); width: 100%; padding: 32px clamp(20px, 6vw, 88px); max-width: 1180px; margin: 0 auto; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 15px; }
-  .brand svg { width: 18px; height: 18px; fill: var(--ink); }
-  .brand .acc { fill: var(--accent); }
-  main { align-self: center; padding: 12vh 0; max-width: 820px; }
-  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 22px; }
-  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 7vw, 76px); line-height: 1.04; letter-spacing: -.015em; margin: 0; text-wrap: balance; max-width: 13em; }
-  .lede { font-size: clamp(17px, 2vw, 19px); line-height: 1.55; color: var(--muted); margin: 26px 0 0; max-width: 30em; }
-  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; border-top: 1px solid var(--rule); padding-top: 18px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+/* VOICE: a calm operations studio; plain words, numbers people can trust.
+   IDEA: a reconciliation sheet. Two ledgers matched line by line into one justified column, like the brand mark.
+   PICTURE: hero ledger: system of record vs what was scanned on site, matches drawn, one variance and one ghost flagged.
+   COLOUR and TYPE: paper white, ink, cobalt from the live holding page; vermilion only for exceptions. Source Serif 4 titles, IBM Plex Sans body, Plex Mono for figures.
+   LAYOUT: title across the top, the ledger as a full-width band, then services, how it runs, work, about, contact. Stacks below 600px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfbf9,#0e1113);--panel:light-dark(#f1f2ef,#161a1d);--ink:light-dark(#111518,#e8ebec);
+  --muted:light-dark(#545e65,#9aa4ab);--rule:light-dark(#d6dbdd,#2a3135);--acc:light-dark(#2443c4,#8ea4ff);
+  --flag:light-dark(#c2410c,#ff8a5c);--deep:#0f1214;--deep-ink:#e8ebec;
+  --serif:"Source Serif 4",Georgia,serif;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.skip{position:absolute;left:-9999px;top:8px;z-index:9;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px}.skip:focus{left:12px}
+.preview{background:var(--deep);color:#c9d0d4;font-size:13px;text-align:center;padding:6px 12px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;text-decoration:none}
+.brand svg{width:18px;height:18px;fill:currentColor}.brand .acc{fill:var(--acc)}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{text-decoration:none;font-size:15px;color:var(--muted);padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--panel)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6.2vw,72px);letter-spacing:-.015em;max-width:14em}
+h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.01em}
+h3{font-size:22px;line-height:1.2}
+p{margin:0}
+.hero{padding:clamp(40px,7vw,88px) 0 clamp(24px,3vw,36px)}
+.lede{font-size:clamp(17px,1.9vw,20px);color:var(--muted);max-width:34em;margin-top:22px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font-weight:500;text-decoration:none;border:1px solid var(--rule)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.sheet{background:var(--panel);border-block:1px solid var(--rule)}
+.engine ol{margin:22px 0 0;padding-left:22px;max-width:760px}.engine ol li{margin:10px 0;line-height:1.55}.engine .note{margin-top:16px;font-size:14px;color:var(--muted)}
+.sheet .wrap{padding-block:clamp(18px,3vw,34px)}
+.ledger{display:block;width:100%;height:auto}
+.ledger.narrow{display:none}
+.ledger text{font-family:var(--mono);font-size:15px;fill:var(--ink)}
+.ledger .hd{font-family:var(--sans);font-size:13px;fill:var(--muted)}
+.ledger .row{fill:var(--bg);stroke:var(--rule)}
+.ledger .ln{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-dasharray:420;stroke-dashoffset:0}
+.ledger .x{fill:none;stroke:var(--flag);stroke-width:1.6}
+.ledger .xrow{fill:color-mix(in srgb,var(--flag) 9%,var(--bg));stroke:var(--flag)}
+.ledger .ghost{fill:none;stroke:var(--flag);stroke-dasharray:5 5}
+.ledger .ft{fill:var(--flag);font-family:var(--sans);font-size:13px}
+.ledger .ok{fill:var(--acc);font-family:var(--sans);font-size:13px}
+.ledger .sum{font-family:var(--sans);font-size:15px;font-weight:500}
+.cap{font-size:13px;color:var(--muted);margin-top:10px}
+@media (prefers-reduced-motion:no-preference){
+  .ledger .ln{stroke-dashoffset:420;animation:draw 1.1s ease-out forwards}
+  .ledger .ln:nth-of-type(2){animation-delay:.15s}.ledger .ln:nth-of-type(3){animation-delay:.3s}.ledger .ln:nth-of-type(4){animation-delay:.45s}
+  .ledger .flagged{opacity:0;animation:show .5s ease-out 1.2s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}@keyframes show{to{opacity:1}}}
+.band{padding:clamp(52px,7vw,96px) 0}
+.intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 48px;align-items:end;margin-bottom:clamp(28px,4vw,48px)}
+.intro p{color:var(--muted);font-size:17px;max-width:36em}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;border-top:1px solid var(--ink)}
+.svc article{padding:26px 0 8px}
+.svc svg{width:56px;height:40px;margin-bottom:14px;color:var(--acc)}
+.svc p{color:var(--muted);margin-top:10px}
+.svc ul{margin:16px 0 0;padding:0;list-style:none;font-size:15px}
+.svc li{padding:7px 0;border-top:1px solid var(--rule)}
+.ai{margin-top:36px;padding:22px 24px;border-radius:10px;background:var(--panel);display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:8px 28px;align-items:baseline}
+.ai strong{font-family:var(--serif);font-weight:500;font-size:22px}
+.ai p{color:var(--muted)}
+.dark{background:var(--deep);color:var(--deep-ink)}
+.dark .intro p,.dark .steps p{color:#a9b3b9}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{border-top:1px solid #3a4348;padding-top:20px;counter-increment:s}
+.steps li::before{content:counter(s);font-family:var(--serif);font-size:44px;line-height:1;color:#8ea4ff;display:block;margin-bottom:12px}
+.steps p{margin-top:8px}
+.crew{margin-top:36px;color:#a9b3b9;max-width:46em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:24px}
+.card{display:flex;flex-direction:column;text-decoration:none;border-radius:10px;overflow:hidden;background:var(--panel);border:1px solid var(--rule);transition:border-color .2s}
+.card:hover{border-color:var(--ink)}
+.card img,.card .art{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#1b2024}
+.card .art{background:var(--bg);border-bottom:1px solid var(--rule)}
+.card div{padding:16px 18px 18px}
+.card small{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.card p{color:var(--muted);font-size:15px;margin-top:6px}
+.card .art text{font:13px var(--sans);fill:var(--muted)}
+.card .art .n text{font-family:var(--mono);fill:var(--ink)}
+.card .art .f,.card .art .n .f{fill:var(--flag)}
+article.card:hover{border-color:var(--rule)}
+.cap a{color:var(--ink)}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
+.grid.small .card div{padding:12px 14px 14px}.grid.small h3{font-size:18px}
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 56px}
+.about .body p{font-size:17px;margin-bottom:16px}
+.facts{margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.facts li{padding:10px 0;border-top:1px solid var(--rule);font-size:15px}
+.facts b{display:block;font-weight:500}
+.facts span{color:var(--muted)}
+.contact{background:var(--panel);border-top:1px solid var(--rule)}
+.contact .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:center}
+.contact p{color:var(--muted);font-size:17px;margin-top:14px}
+.placeholder{border:1px dashed var(--rule);border-radius:10px;padding:22px;color:var(--muted);font-size:15px;background:var(--bg)}
+.placeholder b{color:var(--ink);font-weight:500;display:block;margin-bottom:6px}
+footer{border-top:1px solid var(--rule);padding:22px 0;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+@media (max-width:900px){header.top{position:static}.intro,.about,.contact .box{grid-template-columns:minmax(0,1fr)}.svc{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.ledger.wide{display:none}.ledger.narrow{display:block}nav a{padding:10px 8px;font-size:14px}.facts{grid-template-columns:minmax(0,1fr)}.ai{grid-template-columns:minmax(0,1fr)}h1{font-size:clamp(36px,10vw,44px)}}
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="brand">
-    <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0" y="1" width="18" height="2.4"/><rect x="0" y="5.6" width="18" height="2.4"/><rect x="0" y="10.2" width="18" height="2.4"/><rect class="acc" x="0" y="14.8" width="10" height="2.4"/></svg>
-    Justified Analytics
-  </header>
-  <main>
-    <p class="kicker">Data and AI studio for operations</p>
+<a class="skip" href="#main">Skip to content</a>
+<div class="preview">Work in progress. Justified Analytics launches in 2027.</div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#main" aria-label="Justified Analytics, home">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0" y="1" width="18" height="2.4"/><rect x="0" y="5.6" width="18" height="2.4"/><rect x="0" y="10.2" width="18" height="2.4"/><rect class="acc" x="0" y="14.8" width="10" height="2.4"/></svg>
+      Justified Analytics
+    </a>
+    <nav aria-label="Sections"><a href="#services">Pillars</a><a href="#work">Tools</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
     <h1>Reports people trust, with AI on top.</h1>
-    <p class="lede">For manufacturers, logistics and field-service businesses whose numbers live in too many places.</p>
-  </main>
-  <footer>
-    <span>&copy; <span id="y">2026</span> Justified Analytics</span>
-    <span>More here soon</span>
-  </footer>
-</div>
-<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+    <p class="lede">Reconciliation tools, next-level dashboards, and monitoring and tracking systems for operations teams whose numbers live in too many places, designed so people actually use them.</p>
+    <div class="ctas"><a class="btn primary" href="#work">See the tools</a><a class="btn" href="#services">What it builds</a></div>
+  </div>
+</section>
+
+<section class="sheet" aria-label="Illustration of a reconciliation">
+  <div class="wrap">
+    <svg class="ledger wide" viewBox="0 0 1100 372" role="img" aria-label="Two ledgers matched line by line: four rows match, one has a quantity variance, one exists only in the system">
+      <text class="hd" x="40" y="24">System of record</text><text class="hd" x="700" y="24">Scanned on site</text>
+      <g id="L">
+        <rect class="row" x="40" y="40" width="340" height="40" rx="6"/><text x="58" y="66">A-1042  Pallets</text><text x="362" y="66" text-anchor="end">24</text>
+        <rect class="row" x="40" y="90" width="340" height="40" rx="6"/><text x="58" y="116">A-1043  Pallets</text><text x="362" y="116" text-anchor="end">18</text>
+        <rect class="row" x="40" y="140" width="340" height="40" rx="6"/><text x="58" y="166">A-1047  Reels</text><text x="362" y="166" text-anchor="end">6</text>
+        <rect class="xrow ghost" x="40" y="190" width="340" height="40" rx="6"/><text x="58" y="216">A-1051  Crates</text><text x="362" y="216" text-anchor="end">12</text>
+        <rect class="row" x="40" y="240" width="340" height="40" rx="6"/><text x="58" y="266">A-1052  Pallets</text><text x="362" y="266" text-anchor="end">30</text>
+        <rect class="xrow" x="40" y="290" width="340" height="40" rx="6"/><text x="58" y="316">A-1058  Drums</text><text x="362" y="316" text-anchor="end">9</text>
+      </g>
+      <g>
+        <rect class="row" x="700" y="40" width="360" height="40" rx="6"/><text x="718" y="66">A-1042</text><text x="1042" y="66" text-anchor="end">24</text>
+        <rect class="row" x="700" y="90" width="360" height="40" rx="6"/><text x="718" y="116">A-1043</text><text x="1042" y="116" text-anchor="end">18</text>
+        <rect class="row" x="700" y="140" width="360" height="40" rx="6"/><text x="718" y="166">A-1047</text><text x="1042" y="166" text-anchor="end">6</text>
+        <rect class="row" x="700" y="240" width="360" height="40" rx="6"/><text x="718" y="266">A-1052</text><text x="1042" y="266" text-anchor="end">30</text>
+        <rect class="xrow" x="700" y="290" width="360" height="40" rx="6"/><text x="718" y="316">A-1058</text><text x="1042" y="316" text-anchor="end">8</text>
+      </g>
+      <g>
+        <path class="ln" d="M380 60 C540 60 540 60 700 60"/>
+        <path class="ln" d="M380 110 C540 110 540 110 700 110"/>
+        <path class="ln" d="M380 160 C540 160 540 160 700 160"/>
+        <path class="ln" d="M380 260 C540 260 540 260 700 260"/>
+      </g>
+      <g class="flagged">
+        <path class="x" d="M380 310 C540 310 540 310 700 310"/>
+        <rect x="476" y="297" width="128" height="26" rx="13" fill="var(--bg)" stroke="var(--flag)"/><text class="ft" x="540" y="315" text-anchor="middle">variance: 1</text>
+        <rect x="462" y="197" width="156" height="26" rx="13" fill="var(--bg)" stroke="var(--flag)"/><text class="ft" x="540" y="215" text-anchor="middle">ghost: not on site</text>
+      </g>
+      <text class="sum" x="40" y="362">4 matched</text><text class="sum" x="150" y="362" style="fill:var(--flag)">1 variance</text><text class="sum" x="268" y="362" style="fill:var(--flag)">1 ghost</text>
+      <text class="ok" x="1060" y="362" text-anchor="end">Exceptions surface first</text>
+    </svg>
+    <svg class="ledger narrow" viewBox="0 0 360 348" role="img" aria-label="Two ledgers matched line by line: four rows match, one has a quantity variance, one exists only in the system">
+      <text class="hd" x="0" y="18">System</text><text class="hd" x="360" y="18" text-anchor="end">On site</text>
+      <g>
+        <rect class="row" x="0" y="30" width="148" height="38" rx="6"/><text x="10" y="54">A-1042</text><text x="138" y="54" text-anchor="end">24</text>
+        <rect class="row" x="0" y="76" width="148" height="38" rx="6"/><text x="10" y="100">A-1043</text><text x="138" y="100" text-anchor="end">18</text>
+        <rect class="row" x="0" y="122" width="148" height="38" rx="6"/><text x="10" y="146">A-1047</text><text x="138" y="146" text-anchor="end">6</text>
+        <rect class="xrow ghost" x="0" y="168" width="148" height="38" rx="6"/><text x="10" y="192">A-1051</text><text x="138" y="192" text-anchor="end">12</text>
+        <rect class="row" x="0" y="214" width="148" height="38" rx="6"/><text x="10" y="238">A-1052</text><text x="138" y="238" text-anchor="end">30</text>
+        <rect class="xrow" x="0" y="260" width="148" height="38" rx="6"/><text x="10" y="284">A-1058</text><text x="138" y="284" text-anchor="end">9</text>
+        <rect class="row" x="212" y="30" width="148" height="38" rx="6"/><text x="350" y="54" text-anchor="end">24</text>
+        <rect class="row" x="212" y="76" width="148" height="38" rx="6"/><text x="350" y="100" text-anchor="end">18</text>
+        <rect class="row" x="212" y="122" width="148" height="38" rx="6"/><text x="350" y="146" text-anchor="end">6</text>
+        <rect class="row" x="212" y="214" width="148" height="38" rx="6"/><text x="350" y="238" text-anchor="end">30</text>
+        <rect class="xrow" x="212" y="260" width="148" height="38" rx="6"/><text x="350" y="284" text-anchor="end">8</text>
+        <text x="222" y="54">A-1042</text><text x="222" y="100">A-1043</text><text x="222" y="146">A-1047</text><text x="222" y="238">A-1052</text><text x="222" y="284">A-1058</text>
+      </g>
+      <g><path class="ln" d="M148 49 H212"/><path class="ln" d="M148 95 H212"/><path class="ln" d="M148 141 H212"/><path class="ln" d="M148 233 H212"/></g>
+      <g class="flagged"><path class="x" d="M148 279 H212"/><text class="ft" x="222" y="192">ghost</text><text class="ft" x="180" y="318" text-anchor="middle">variance on A-1058</text></g>
+      <text class="sum" x="0" y="342">4 matched</text><text class="sum" x="360" y="342" text-anchor="end" style="fill:var(--flag)">2 exceptions</text>
+    </svg>
+    <p class="cap">Illustration with sample records. Real tools are built on the owner's systems and rules.</p>
+  </div>
+</section>
+
+<section class="band engine" id="engine" aria-labelledby="engine-h">
+  <div class="wrap">
+    <div class="intro"><h2 id="engine-h">Where this is heading</h2><p>Three pillars, each with its own line of products, all built on one shared engine underneath.</p></div>
+    <ol>
+      <li><strong>Reconciliation, coming first.</strong> One engine that matches two or more systems, with a pack for each industry. First up: load lists, inventory and accounting records.</li>
+      <li><strong>Next-level dashboards.</strong> Live, animated views of the operation, on the same trusted data.</li>
+      <li><strong>Monitoring and tracking.</strong> Routes, crews and jobs watched against the plan as the day runs.</li>
+    </ol>
+    <p class="note">Work in progress. The products under each pillar are being planned now.</p>
+  </div>
+</section>
+
+<section class="band" id="services">
+  <div class="wrap">
+    <div class="intro"><h2>Tools, built well</h2><p>Most operations already have the data. It sits in a system of record, a few spreadsheets and someone's inbox, and nobody quite trusts the total. Justified Analytics is being built to turn that into tools people open every day.</p></div>
+    <div class="svc">
+      <article>
+        <svg viewBox="0 0 56 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="18" height="7" rx="2"/><rect x="2" y="16" width="18" height="7" rx="2"/><rect x="2" y="28" width="18" height="7" rx="2" stroke-dasharray="3 3"/><rect x="36" y="4" width="18" height="7" rx="2"/><rect x="36" y="16" width="18" height="7" rx="2"/><path d="M20 7.5 H36 M20 19.5 H36"/></svg>
+        <h3>Reconciliation tools</h3>
+        <p>Two systems that should agree, and the short list of where they don't, before it costs money.</p>
+        <ul><li>Bends to the data, not the other way round</li><li>Ghosts, variances and duplicates flagged with their source</li><li>A team's existing rules, written down and automated</li></ul>
+      </article>
+      <article>
+        <svg viewBox="0 0 56 40" aria-hidden="true" fill="currentColor"><rect x="2" y="22" width="8" height="16" opacity=".5"/><rect x="14" y="14" width="8" height="24" opacity=".7"/><rect x="26" y="6" width="8" height="32"/><rect x="38" y="18" width="8" height="20" opacity=".6"/><rect x="2" y="2" width="20" height="3" opacity=".4"/></svg>
+        <h3>Next-level dashboards</h3>
+        <p>Custom dashboards that go well past stock BI visuals: live, animated, and built around how the operation actually looks and moves.</p>
+        <ul><li>Live feeds where the data allows, not a once-a-day refresh</li><li>3D and map views of the operation, with the numbers on top</li><li>One trusted data model underneath, so every view agrees</li></ul>
+      </article>
+      <article>
+        <svg viewBox="0 0 56 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="15" height="34" rx="2"/><rect x="21" y="3" width="15" height="34" rx="2"/><rect x="40" y="3" width="14" height="34" rx="2"/><path d="M5 10 H14 M5 16 H14 M24 10 H33 M43 10 H51 M43 16 H51 M43 22 H51"/></svg>
+        <h3>Monitoring and tracking</h3>
+        <p>Live boards that show where every crew, truck and job stands against the plan, and flag the ones slipping.</p>
+        <ul><li>Routes and crews planned, then re-planned as the day changes</li><li>Planning boards on the floor screens, live all day</li><li>An alert when what's happening drifts from the plan</li></ul>
+      </article>
+    </div>
+    <div class="ai"><strong>AI on top</strong><p>Once the numbers agree, add a plain-English layer: ask a question, get the answer with the record it came from.</p></div>
+  </div>
+</section>
+
+<section class="band dark" aria-labelledby="how">
+  <div class="wrap">
+    <div class="intro"><h2 id="how">How it will be built</h2><p>Something working comes first, before anything bigger.</p></div>
+    <ol class="steps">
+      <li><h3>A working prototype</h3><p>Built on public or sample data first, so the idea is clear before any real data is touched.</p></li>
+      <li><h3>Real data, real rules</h3><p>Rebuilt on the owner's systems, with the matching rules and exceptions the team actually works by.</p></li>
+      <li><h3>Handed over</h3><p>Documented so the team that owns it can run it.</p></li>
+    </ol>
+    <p class="crew">The plan: a crew of AI coding agents working in parallel, so one architect can build what used to take a team.</p>
+  </div>
+</section>
+
+<section class="band" id="work">
+  <div class="wrap">
+    <div class="intro"><h2>Tools, by industry</h2><p>The kinds of tools Justified Analytics plans to build, drawn here with sample data. Each starts as a working prototype before it touches real records.</p></div>
+    <div class="grid">
+      <article class="card">
+        <svg class="art" viewBox="0 0 360 240" role="img" aria-label="Carrier and terminal container lists matched, one container missing at the terminal">
+          <text x="40" y="38">Carrier</text><text x="320" y="38" text-anchor="end">Terminal</text>
+          <g fill="var(--panel)" stroke="var(--rule)"><rect x="40" y="52" width="100" height="30" rx="3"/><rect x="40" y="94" width="100" height="30" rx="3"/><rect x="40" y="136" width="100" height="30" rx="3"/><rect x="40" y="178" width="100" height="30" rx="3"/><rect x="220" y="52" width="100" height="30" rx="3"/><rect x="220" y="94" width="100" height="30" rx="3"/><rect x="220" y="178" width="100" height="30" rx="3"/></g>
+          <g stroke="var(--rule)"><path d="M65 52v30M90 52v30M115 52v30M65 94v30M90 94v30M115 94v30M65 136v30M90 136v30M115 136v30M65 178v30M90 178v30M115 178v30M245 52v30M270 52v30M295 52v30M245 94v30M270 94v30M295 94v30M245 178v30M270 178v30M295 178v30"/></g>
+          <rect x="220" y="136" width="100" height="30" rx="3" fill="none" stroke="var(--flag)" stroke-dasharray="5 4"/>
+          <g stroke="var(--acc)" stroke-width="1.6"><path d="M140 67H220M140 109H220M140 193H220"/></g>
+          <path d="M140 151H214" stroke="var(--flag)" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <text class="f" x="270" y="156" text-anchor="middle">not here</text>
+        </svg>
+        <div><small>Ports and shipping</small><h3>Container ghost hunt</h3><p>Carrier records against terminal records: which boxes one side has and the other doesn't, and since when.</p></div>
+      </article>
+      <article class="card">
+        <svg class="art" viewBox="0 0 360 240" role="img" aria-label="Event kits ranked by items returned, one well below the rest at the top">
+          <text x="40" y="34">Items back by kit, worst first</text>
+          <g class="n"><text x="40" y="66">K-07</text><text x="40" y="102">K-02</text><text x="40" y="138">K-11</text><text x="40" y="174">K-04</text><text x="40" y="210">K-09</text></g>
+          <g fill="var(--panel)" stroke="var(--rule)"><rect x="96" y="52" width="180" height="18" rx="3"/><rect x="96" y="88" width="180" height="18" rx="3"/><rect x="96" y="124" width="180" height="18" rx="3"/><rect x="96" y="160" width="180" height="18" rx="3"/><rect x="96" y="196" width="180" height="18" rx="3"/></g>
+          <rect x="96" y="52" width="146" height="18" rx="3" fill="var(--flag)"/><rect x="96" y="88" width="171" height="18" rx="3" fill="var(--acc)"/><rect x="96" y="124" width="172" height="18" rx="3" fill="var(--acc)"/><rect x="96" y="160" width="173" height="18" rx="3" fill="var(--acc)"/><rect x="96" y="196" width="175" height="18" rx="3" fill="var(--acc)"/>
+          <g class="n"><text class="f" x="320" y="66" text-anchor="end">81%</text><text x="320" y="102" text-anchor="end">95%</text><text x="320" y="138" text-anchor="end">96%</text><text x="320" y="174" text-anchor="end">96%</text><text x="320" y="210" text-anchor="end">97%</text></g>
+        </svg>
+        <div><small>Event rental</small><h3>Kit return check</h3><p>What went out to each event against what came back, with the kits still missing items at the top.</p></div>
+      </article>
+      <article class="card">
+        <svg class="art" viewBox="0 0 360 240" role="img" aria-label="Shelf locations showing system count and counted quantity, one location short">
+          <text x="40" y="34">System vs count, by location</text>
+          <g fill="var(--panel)" stroke="var(--rule)"><rect x="40" y="50" width="86" height="50" rx="4"/><rect x="137" y="50" width="86" height="50" rx="4"/><rect x="234" y="50" width="86" height="50" rx="4"/><rect x="40" y="112" width="86" height="50" rx="4"/><rect x="234" y="112" width="86" height="50" rx="4"/><rect x="40" y="174" width="86" height="50" rx="4"/><rect x="137" y="174" width="86" height="50" rx="4"/><rect x="234" y="174" width="86" height="50" rx="4"/></g>
+          <rect x="137" y="112" width="86" height="50" rx="4" fill="color-mix(in srgb,var(--flag) 9%,var(--bg))" stroke="var(--flag)"/>
+          <g><text x="50" y="70">B-01</text><text x="147" y="70">B-02</text><text x="244" y="70">B-03</text><text x="50" y="132">C-01</text><text class="f" x="147" y="132">C-02</text><text x="244" y="132">C-03</text><text x="50" y="194">D-01</text><text x="147" y="194">D-02</text><text x="244" y="194">D-03</text></g>
+          <g class="n"><text x="116" y="92" text-anchor="end">40 / 40</text><text x="213" y="92" text-anchor="end">12 / 12</text><text x="310" y="92" text-anchor="end">8 / 8</text><text x="116" y="154" text-anchor="end">25 / 25</text><text class="f" x="213" y="154" text-anchor="end">16 / 12</text><text x="310" y="154" text-anchor="end">6 / 6</text><text x="116" y="216" text-anchor="end">30 / 30</text><text x="213" y="216" text-anchor="end">9 / 9</text><text x="310" y="216" text-anchor="end">14 / 14</text></g>
+        </svg>
+        <div><small>Warehousing</small><h3>Inventory count check</h3><p>What the system says is on the shelf against what the count found, location by location.</p></div>
+      </article>
+      <article class="card">
+        <svg class="art" viewBox="0 0 360 240" role="img" aria-label="Repair board with three columns, one unit waiting on parts too long">
+          <text x="30" y="34">In repair</text><text x="135" y="34">Needs parts</text><text x="240" y="34">Ready</text>
+          <g fill="var(--panel)" stroke="var(--rule)"><rect x="30" y="48" width="92" height="34" rx="4"/><rect x="30" y="92" width="92" height="34" rx="4"/><rect x="135" y="92" width="92" height="34" rx="4"/><rect x="240" y="48" width="92" height="34" rx="4"/><rect x="240" y="92" width="92" height="34" rx="4"/><rect x="240" y="136" width="92" height="34" rx="4"/></g>
+          <rect x="135" y="48" width="92" height="34" rx="4" fill="color-mix(in srgb,var(--flag) 9%,var(--bg))" stroke="var(--flag)"/>
+          <g class="n"><text x="40" y="70">LFT-12</text><text x="40" y="114">GEN-03</text><text class="f" x="145" y="70">EXC-08</text><text x="145" y="114">LFT-05</text><text x="250" y="70">GEN-01</text><text x="250" y="114">EXC-02</text><text x="250" y="158">LFT-09</text></g>
+          <text class="f" x="135" y="206">EXC-08: 19 days on hold</text>
+                  </svg>
+        <div><small>Equipment rental</small><h3>Fleet repair board</h3><p>Every unit's status, what's waiting on parts, and what's ready to go back out.</p></div>
+      </article>
+    </div>
+    <p class="cap">Illustrations with sample data only.</p>
+  </div>
+</section>
+
+<section class="band maps" aria-labelledby="maps" style="padding-top:0">
+  <div class="wrap">
+    <div class="intro"><h2 id="maps">Maps live at Live Miniatures</h2><p>Live operational maps and 3D models are their own project, Live Miniatures. A few of them:</p></div>
+    <div class="grid small">
+      <a class="card" href="https://www.justinterranova.com/ewr/"><img src="assets/ewr.webp" alt="3D miniature of Newark Liberty airport with live aircraft labels" width="720" height="480"><div><small>Aviation, live</small><h3>Newark Liberty</h3></div></a>
+      <a class="card" href="https://liveminiatures.com/port/"><img src="assets/port.webp" alt="3D miniature of a container terminal with simulated ships" width="720" height="480"><div><small>Shipping, simulated</small><h3>Port Newark and Elizabeth</h3></div></a>
+      <a class="card" href="https://liveminiatures.com/sjc/"><img src="assets/sjc.webp" alt="3D miniature of San José airport runways and terminals" width="720" height="480"><div><small>Aviation, live</small><h3>San José</h3></div></a>
+      <a class="card" href="https://liveminiatures.com/sf/"><img src="assets/sf.webp" alt="3D miniature of San Francisco and the bay" width="720" height="480"><div><small>City, live weather</small><h3>San Francisco</h3></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="about" style="padding-top:0">
+  <div class="wrap about">
+    <h2>About</h2>
+    <div class="body">
+      <p>Justified Analytics is Justin Terranova's studio for data and industry tools, launching in 2027. Justin is a data and AI architect who has spent twenty years inside operations, in ocean shipping, logistics, equipment rental and manufacturing, building the reports and reconciliation tools those teams ran on.</p>
+      <p>He designs them with an artist's eye, so the numbers tell a story people can act on.</p>
+      <ul class="facts">
+        <li><b>Data modeling and architecture</b><span>From source systems to one model every report agrees with</span></li>
+        <li><b>Power BI and SQL</b><span>Reports, semantic models and the queries under them</span></li>
+        <li><b>AI systems</b><span>Agents and plain-English answers on top of trusted data</span></li>
+        <li><b>Maps and 3D</b><span>Live miniatures built from public map data</span></li>
+      </ul>
+      <p style="margin-top:22px"><a href="https://www.justinterranova.com/">Full background at justinterranova.com</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap box">
+    <div><h2>Justified Analytics launches in 2027.</h2><p>Not taking on projects yet.</p></div>
+    <div class="placeholder"><b>Contact placeholder</b>A contact form goes here at launch. Nothing on this page sends a message.</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span>&copy; <span id="y">2026</span> Justin Terranova</span><span>Map renders built from OpenStreetMap data, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></div>
+</footer>
+<script>{const y=document.getElementById('y');if(y)y.textContent=String(new Date().getFullYear());}</script>
 </body>
 </html>
