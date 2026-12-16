@@ -2,7 +2,7 @@
 import { parseCSV, toCSV } from './engine/csv.js';
 import { autoMap, toRecords, reconcile, emptyRules, keyFields, ENGINE_VERSION } from './engine/core.js';
 import { escapeHtml as esc, stringDiff, lowFirst } from './engine/util.js';
-import { PACKS, packById } from './packs/index.js';
+import { PACKS, packById } from './packs/index.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 // #dark or #light in the address picks a theme (for screenshots); otherwise it follows the device.
