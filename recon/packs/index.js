@@ -4,5 +4,5 @@ import { invoicePack } from './invoice.js';
 import { loadListPack } from './load-list.js';
 import { inventoryPack } from './inventory.js';
 
-export const PACKS = [invoicePack, loadListPack, inventoryPack];
+export const PACKS = [loadListPack, inventoryPack, invoicePack];
 export const packById = (id) => PACKS.find((p) => p.id === id) || PACKS[0];

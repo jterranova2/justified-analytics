@@ -23,7 +23,7 @@ const SOON = [
 ];
 
 const state = {
-  packId: packById(store.get('ja-recon:pack', 'invoice')).id,
+  packId: packById(store.get('ja-recon:pack-v2', 'load-list')).id,
   seed: { invoice: 7, 'load-list': 12, inventory: 21 },
   rightFormat: 'edi',
   sources: null, tables: null, mapping: { left: null, right: null },
@@ -295,7 +295,7 @@ function toast(msg) {
 
 function switchPack(id) {
   if (id === state.packId) return;
-  state.packId = id; store.set('ja-recon:pack', id);
+  state.packId = id; store.set('ja-recon:pack-v2', id);
   state.filter = 'all'; state.open.clear();
   loadRules(); loadSample(); run();
 }
