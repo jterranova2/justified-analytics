@@ -176,8 +176,8 @@
     // cords: the shortest run between two nails that crosses no name and no other picture
     const under = [.12, .32, .5, .68, .88].map(f => [lerp(T.x0, T.x1, f), T.y1 + 4]);
     const mid = { id: 'center', rest: [[main.x - main.rx, main.y], [main.x + main.rx, main.y], [main.x, main.y - main.ry], ...under] };
-    const walls = [T, ...projects.map(p => p.tag)], old = cords; cords = [];
-    projects.forEach((p, i) => { for (const id of p.to.length ? p.to : [near(p, put)]) {
+    const walls = [T, ...projects.map(p => p.tag)]; cords = [];
+    projects.forEach(p => { for (const id of p.to.length ? p.to : [near(p, put)]) {
       const q = id === 'center' ? mid : projects.find(o => o.id === id); if (!q) continue;
       let best = 1e9, hit;
       const A = q.below ? [...q.rest, ...q.below] : q.rest, B = [...p.rest, ...p.below];
@@ -262,7 +262,7 @@
     };
     cords.forEach(o => {
       const k = ease(clamp((e - 1.1 - o.i * .12) / .7, 0, 1)); if (e > .8 + o.i * .12) nails.push(o.a, o.b); if (!k) return;
-      const [x1, y1] = o.a, x2 = lerp(x1, o.b[0], k), y2 = lerp(y1, o.b[1], k), L = Math.hypot(x2 - x1, y2 - y1) || 1, w = o.v * Math.sin(now / 17);
+      const [x1, y1] = o.a, x2 = lerp(x1, o.b[0], k), y2 = lerp(y1, o.b[1], k), L = Math.hypot(x2 - x1, y2 - y1) || 1, w = Math.sign(o.v) * Math.min(Math.abs(o.v), L * .05) * Math.sin(now / 17);
       strands.push([x1, y1, x2, y2, -(y2 - y1) / L * w, (x2 - x1) / L * w, CREAM, 1]);
     });
     const m = FIGS.main(); wind(m, ([u, v]) => [main.x + u * main.rx * (Math.abs(u * v) > .001 ? .74 : 1), main.y + v * main.ry * (Math.abs(u * v) > .001 ? 1.1 : 1)], 0, 1.5, 0);
