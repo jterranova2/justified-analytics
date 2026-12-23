@@ -85,8 +85,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 2
 @media (max-width:760px){
   .projects,.about .wrap{grid-template-columns:minmax(0,1fr)}
   .project{grid-template-columns:72px minmax(0,1fr);column-gap:18px}.project .eye{width:72px;height:72px}
-  .sky{min-height:680px}
-  .title{width:min(88vw,360px)}h1{font-size:clamp(44px,14.4vw,76px);line-height:.92}.title p{margin:10px auto 0;max-width:180px;line-height:1.4}
+  .sky{min-height:720px}.hint{bottom:max(21px,env(safe-area-inset-bottom))}
+  .title{width:min-content}h1{font-size:clamp(44px,14.4vw,76px);line-height:.92}.title p{margin:10px auto 0;max-width:180px;line-height:1.4}
   .star{padding:0 4px 4px}.star span{font-size:17px;margin-top:5px}
   .card{left:14px;right:14px;width:auto}
 }
