@@ -1,0 +1,10 @@
+/* The same painted board as the home page, as a strip across the top of the inner pages. */
+.preview{background:#152a8a;color:#dfe6ff}
+header.top{background:repeating-linear-gradient(1deg,rgba(10,24,110,.12) 0 1px,transparent 1px 5px,rgba(150,178,255,.07) 5px 6px,transparent 6px 13px),linear-gradient(100deg,#3f62e6,#2443c4 45%,#1c349f);
+  color:#fff;border-bottom:0;padding-bottom:9px;-webkit-backdrop-filter:none;backdrop-filter:none}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(#152a8a 0 1px,#e2c394 1px 3px,#a97c48 3px 4.500px,#e6c99c 4.500px 6px,#9d7140 6px 7.500px,#d9b985 7.500px)}
+.brand,.crumb,header.top nav a{color:#fff}
+.brand .acc{fill:#ffc54d}
+header.top nav a:hover,header.top nav a:focus-visible{color:#fff;background:none;text-decoration:underline;text-decoration-color:#ffc54d;text-decoration-thickness:2px;text-underline-offset:6px}
+header.top :focus-visible{outline-color:#fff}
+@media (max-width:900px){header.top{position:relative!important}}
