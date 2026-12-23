@@ -4,7 +4,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#fbfbf9,#0e1113);--panel:light-dark(#f1f2ef,#161a1d);--ink:light-dark(#111518,#e8ebec);
   --muted:light-dark(#545e65,#9aa4ab);--rule:light-dark(#d6dbdd,#2a3135);--acc:light-dark(#2443c4,#8ea4ff);
-  --board:#2746cf;--star:#fff;--haze:#dfe6ff;--line:#ffc54d;
+  --board:#2443c4;--star:#fff;--haze:#dfe6ff;--line:#ffc54d;
   --serif:"Source Serif 4",Georgia,serif;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -86,7 +86,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 2
   .projects,.about .wrap{grid-template-columns:minmax(0,1fr)}
   .project{grid-template-columns:72px minmax(0,1fr);column-gap:18px}.project .eye{width:72px;height:72px}
   .sky{min-height:680px}
-  .title{width:300px}h1{font-size:46px;line-height:.94}.title p{margin-top:8px}
+  .title{width:min(88vw,360px)}h1{font-size:clamp(44px,14.4vw,76px);line-height:.92}.title p{margin:10px auto 0;max-width:180px;line-height:1.4}
   .star{padding:0 4px 4px}.star span{font-size:17px;margin-top:5px}
   .card{left:14px;right:14px;width:auto}
 }

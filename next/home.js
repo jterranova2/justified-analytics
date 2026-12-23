@@ -51,8 +51,8 @@
       .map(([x, y, r], i) => ring(7, r, 3, [CREAM, GOLD, MINT, SKYB, RED, LILAC, CREAM][i], x, y, i * .4 + t * (i % 2 ? .5 : -.5)))),
     // the first Ferris wheel
     wheel: (a, t) => {
-      const y = -.06, turn = t * .22, rim = ring(24, .92, 7, GOLD, 0, y, turn), hub = ring(8, .13, 3, CREAM, 0, y, turn);
-      const s = [...rim.s, ...rim.n.map((p, i) => [p, rim.n[(i + 1) % 24], CREAM]), ...rim.n.filter((_, i) => i % 2 === 0).map((p, i) => [p, hub.n[i % 8], CREAM])];
+      const y = -.06, turn = t * .22, rim = ring(24, .92, 7, GOLD, 0, y, turn), hub = ring(12, .15, 5, CREAM, 0, y, turn);
+      const s = [...rim.s, ...rim.n.map((p, i) => [p, rim.n[(i + 1) % 24], CREAM]), ...rim.n.filter((_, i) => i % 2 === 0).map((p, i) => [p, hub.n[i], CREAM])];
       return { n: [...rim.n, ...hub.n], s };
     },
     // a snow globe: glass, a hill of thread, and snow that stirs
@@ -64,13 +64,14 @@
       return join({ n, s }, star, two, three);
     },
     flake: (a, t) => {
-      const N = 9, turn = -Math.PI / 2 + t * .16, arms = Array.from({ length: 6 }, (_, j) => Array.from({ length: N }, (_, i) => on(.98 * (i + 1) / N, turn + j * TAU / 6))), s = [];
+      const N = 7, turn = -Math.PI / 2 + t * .16, tip = [], n = [[0, 0]], s = [], arms = Array.from({ length: 6 }, (_, j) => Array.from({ length: N }, (_, i) => on(.6 * (i + 1) / N, turn + j * TAU / 6)));
       arms.forEach((A, j) => { const B = arms[(j + 1) % 6]; for (let i = 0; i < N; i++) s.push([A[i], B[N - 1 - i], LILAC]); });
       arms.forEach((A, j) => {
-        const d = turn + j * TAU / 6; s.push([[0, 0], A[N - 1], WHITE]);
-        for (const [r, l] of [[.55, .24], [.74, .19]]) for (const k of [-1, 1]) { const o = on(r, d); s.push([o, on(l, d + k * .85, o[0], o[1]), WHITE]); }
+        const d = turn + j * TAU / 6, end = on(1, d), side = on(.012, d + Math.PI / 2); tip.push(end);
+        s.push([[0, 0], end, WHITE], [side, [end[0] + side[0], end[1] + side[1]], WHITE]);
+        for (const [r, l] of [[.6, .3], [.74, .2]]) { const o = on(r, d); n.push(o); for (const k of [-1, 1]) { const e = on(l, d + k * .95, o[0], o[1]); n.push(e); s.push([o, e, WHITE], [on(r - .05, d), e, WHITE]); } }
       });
-      return { n: [[0, 0], ...arms.flat()], s };
+      return { n: [...tip, ...n, ...arms.flat()], s };
     },
     // Tinker's face, and it blinks
     eyes: (a, t) => {
@@ -159,7 +160,7 @@
     const tall = isTall(), key = tall ? 'tall' : 'wide', phone = W <= 760;
     R = phone ? clamp(Math.min(W * .1, H * .052), 32, 52) : clamp(Math.min(W * .046, H * .076), 44, 84);
     sky.style.setProperty('--R', R + 'px');
-    main = { x: W / 2, y: H * (tall ? .345 : .325), rx: tall ? Math.min(W * .19, 190) : clamp(W * .165, 150, 300), ry: H * (tall ? .085 : .165) };
+    main = { x: W / 2, y: H * (tall ? .345 : .325), rx: tall ? Math.min(W * .3, 230) : clamp(W * .165, 150, 300), ry: H * (tall ? .1 : .165) };
     title.style.left = main.x + 'px'; title.style.top = main.y + main.ry + (phone ? 14 : 16) + 'px';
     const T = { x0: main.x - title.offsetWidth / 2 - 14, x1: main.x + title.offsetWidth / 2 + 14, y0: title.offsetTop - 2, y1: title.offsetTop + title.offsetHeight + 10 };
     const put = [];
@@ -170,6 +171,7 @@
       p.li.style.left = p.x + 'px'; p.li.style.top = p.y + 'px';
       p.tag = { x0: p.x - name.offsetWidth / 2 - 6, x1: p.x + name.offsetWidth / 2 + 6, y0: p.y + R + 3, y1: p.y + R + 12 + name.offsetHeight };
       p.rest = p.fig(0, 0).n.map(([u, v]) => [p.x + u * R, p.y + v * R]);
+      p.below = [.1, .3, .5, .7, .9].map(f => [lerp(p.tag.x0, p.tag.x1, f), p.tag.y1 + 3]); // or hang from just under the name
     }
     // cords: the shortest run between two nails that crosses no name and no other picture
     const under = [.12, .32, .5, .68, .88].map(f => [lerp(T.x0, T.x1, f), T.y1 + 4]);
@@ -178,8 +180,10 @@
     projects.forEach((p, i) => { for (const id of p.to.length ? p.to : [near(p, put)]) {
       const q = id === 'center' ? mid : projects.find(o => o.id === id); if (!q) continue;
       let best = 1e9, hit;
-      for (const a of q.rest) for (const b of p.rest) {
-        let d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > best) continue;
+      const A = q.below ? [...q.rest, ...q.below] : q.rest, B = [...p.rest, ...p.below];
+      for (const a of A) for (const b of B) {
+        let d = Math.hypot(a[0] - b[0], a[1] - b[1]) + (q.below && q.below.includes(a) ? 60 : 0) + (p.below.includes(b) ? 60 : 0); if (d > best) continue;
+        if (q !== mid && toLine(main.x, main.y, a, b) < main.rx * .45) d += 900;
         for (const w of walls) if (crosses(a, b, w)) d += 900;
         for (const o of projects) if (o !== p && o !== q && toLine(o.x, o.y, a, b) < R + 4) d += 900;
         if (d < best) { best = d; hit = [a, b]; }
@@ -217,7 +221,7 @@
   // --- the board: cobalt paint over wood, flecked with white like a band of stars. Seeded, so it is the same every visit. ---
   function board(c, W, H, seed, big) {
     const r = () => { seed = seed + 0x6D2B79F5 | 0; let n = Math.imul(seed ^ seed >>> 15, 1 | seed); n = n + Math.imul(n ^ n >>> 7, 61 | n) ^ n; return ((n ^ n >>> 14) >>> 0) / 4294967296; };
-    c.fillStyle = '#2746cf'; c.fillRect(0, 0, W, H); c.lineCap = 'round';
+    c.fillStyle = '#2443c4'; c.fillRect(0, 0, W, H); c.lineCap = 'round';
     // the grain, telegraphing through the paint
     for (let i = 0, N = big ? H * .42 : 30; i < N; i++) {
       const y = r() * H, w = .5 + r() * (big ? 2.6 : 1), dark = r() < .6, bend = (r() - .5) * 26, x0 = r() * W * 1.2 - W * .3, len = W * (.15 + r() * .8);
@@ -261,12 +265,12 @@
       const [x1, y1] = o.a, x2 = lerp(x1, o.b[0], k), y2 = lerp(y1, o.b[1], k), L = Math.hypot(x2 - x1, y2 - y1) || 1, w = o.v * Math.sin(now / 17);
       strands.push([x1, y1, x2, y2, -(y2 - y1) / L * w, (x2 - x1) / L * w, CREAM, 1]);
     });
-    const m = FIGS.main(); wind(m, ([u, v]) => [main.x + u * main.rx * (Math.abs(u) < .4 && Math.abs(v) < .4 && u * v ? .8 : 1), main.y + v * main.ry * (u * v ? 1.25 : 1)], 0, 1.5, 0);
+    const m = FIGS.main(); wind(m, ([u, v]) => [main.x + u * main.rx * (Math.abs(u * v) > .001 ? .74 : 1), main.y + v * main.ry * (Math.abs(u * v) > .001 ? 1.1 : 1)], 0, 1.5, 0);
     projects.forEach((p, i) => { const s = R * (1 + .1 * ease(p.a)); wind(p.fig(p.a, p.t), ([u, v]) => [p.x + u * s, p.y + v * s], .35 + i * .13, 1.5, p.v); });
     return { strands, nails, busy: e < INTRO };
   }
   function frame(now) {
-    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; let busy = false;
+    raf = 0; const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now; // a slow browser can hand back an earlier time let busy = false;
     for (const p of projects) {
       const w = p.want || open === p ? 1 : 0;
       if (still) p.a = w; else { p.a = Math.abs(w - p.a) < .01 ? w : p.a + (w - p.a) * Math.min(1, dt * 6); if (p.a > 0) { p.t += dt * p.a; busy = true; } p.v *= Math.exp(-dt * 5); if (p.v > .01) busy = true; else p.v = 0; }
