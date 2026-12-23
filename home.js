@@ -119,7 +119,7 @@
     }
     heavens.style.transform = '';
     const w = card.offsetWidth, h = card.offsetHeight;
-    const x = p.x < W / 2 ? p.x + 72 : p.x - 72 - w;
+    const off = Math.max(64, p.a.offsetWidth / 2 + 14), x = p.x < W / 2 ? p.x + off : p.x - off - w;
     card.style.left = Math.min(Math.max(16, x), W - w - 16) + 'px';
     card.style.top = Math.min(Math.max(70, p.y - 60), H - h - 20) + 'px';
   }
