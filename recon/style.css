@@ -3,7 +3,7 @@
    PICTURE: the flow of two lists into matched pairs, with the leftovers and the differences broken out and priced.
    COLOUR and TYPE: the Justified Analytics brand: paper white and ink, cobalt for agreement, vermilion only for exceptions. Source Serif 4 titles, IBM Plex Sans body, Plex Mono figures.
    LAYOUT: tool first. Industry tiles, the two files, then the results band: figures, flow, suggestions to confirm, the work queue, what it learned, the steps. Stacks below 600px. */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap");
+@import url("../fonts/fonts.css");
 :root{color-scheme:light dark;
   --bg:light-dark(#fbfbf9,#0e1113);--panel:light-dark(#f1f2ef,#161a1d);--card:light-dark(#ffffff,#12161a);--ink:light-dark(#111518,#e8ebec);
   --muted:light-dark(#545e65,#9aa4ab);--rule:light-dark(#d6dbdd,#2a3135);--acc:light-dark(#2443c4,#8ea4ff);--acc-soft:light-dark(#e4e9fb,#1c2340);
