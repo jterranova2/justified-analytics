@@ -190,7 +190,7 @@
       }
       cords.push({ a: hit[0], b: hit[1], ids: [q.id, p.id], v: 0, i: cords.length });
     } });
-    const k = Math.min(devicePixelRatio || 1, 2);
+    const k = lite ? 1 : Math.min(devicePixelRatio || 1, 2);
     cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
     if (box !== W + 'x' + H) {
       box = W + 'x' + H; const f = $('field'), c = f.getContext('2d'); f.width = W * k; f.height = H * k; c.scale(k, k); board(c, W, H, 1893, true);
@@ -247,7 +247,7 @@
   }
 
   // --- one frame ---
-  let introAt = null, last = 0, raf = 0, started = false;
+  let introAt = null, last = 0, raf = 0, started = false, lite = false, slow = 0, seen = 0;
   const INTRO = 3.4;
   function gather(now) {
     const e = introAt === null ? 99 : (now - introAt) / 1000, strands = [], nails = [];
@@ -270,7 +270,8 @@
     return { strands, nails, busy: e < INTRO };
   }
   function frame(now) {
-    raf = 0; const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now; // a slow browser can hand back an earlier time let busy = false;
+    raf = 0; const dt = clamp((now - last) / 1000 || 0, 0, .1); last = now; // a slow browser can hand back an earlier time let busy = false;
+    if (!lite && started && dt && ++seen < 40 && (slow += dt) > seen * .05 && seen > 14) { lite = true; const k = 1; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); } // a slow machine draws it a little softer
     for (const p of projects) {
       const w = p.want || open === p ? 1 : 0;
       if (still) p.a = w; else { p.a = Math.abs(w - p.a) < .01 ? w : p.a + (w - p.a) * Math.min(1, dt * 6); if (p.a > 0) { p.t += dt * p.a; busy = true; } p.v *= Math.exp(-dt * 5); if (p.v > .01) busy = true; else p.v = 0; }
