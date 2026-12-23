@@ -53,7 +53,7 @@
 
   // --- place everything ---
   const isTall = () => sky.clientWidth <= 760 || sky.clientWidth < sky.clientHeight * .9;
-  const CENTER = { wide: [50, 40], tall: [50, 42] };
+  const CENTER = { wide: [50, 40], tall: [50, 44] };
   let open = null, box = null, segs = [];
   function layout() {
     const W = sky.clientWidth, H = sky.clientHeight, tall = isTall(), key = tall ? 'tall' : 'wide', phone = W <= 760;
@@ -64,7 +64,7 @@
     const put = [];
     for (const p of projects) if (p[key]) { p.x = p[key][0] / 100 * W; p.y = p[key][1] / 100 * H; put.push(p); }
     for (const p of projects) if (!p[key]) { place(p, put, W, H, t); put.push(p); }
-    for (const p of projects) { p.li.style.left = p.x + 'px'; p.li.style.top = p.y + 'px'; }
+    for (const p of projects) { const half = p.a.offsetWidth / 2 + 4; p.x = Math.min(Math.max(p.x, half), W - half); p.li.style.left = p.x + 'px'; p.li.style.top = p.y + 'px'; }
     lines.setAttribute('viewBox', `0 0 ${W} ${H}`); lines.replaceChildren(); segs = [];
     const mid = { id: 'center', x: cx, y: cy, r: phone ? 24 : 34 }, r = phone ? 27 : 38;
     for (const p of projects) for (const id of p.to.length ? p.to : [near(p, put)]) {
